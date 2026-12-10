@@ -2,444 +2,250 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wortschatz-Trainer</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deutsch-Russisch Vokabeltrainer</title>
 
-<style>
-:root {
-  --bg: #21102f;
-  --card: #321b46;
-  --border: #684782;
-  --accent: #b98ae8;
-  --text: #ffffff;
-  --muted: #d7c8e5;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-* { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #21102f;
+      color: white;
+    }
 
-body {
-  margin: 0;
-  padding: 25px 15px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-}
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 25px;
+      background: #321b46;
+      border-radius: 16px;
+      text-align: center;
+    }
 
-main {
-  max-width: 850px;
-  margin: auto;
-}
+    h1 {
+      color: #d8b8ff;
+    }
 
-h1 { font-size: 32px; }
-h2 { font-size: 21px; }
+    label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
+    select, input, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 9px;
+      font-size: 16px;
+    }
 
-label {
-  display: block;
-  margin: 12px 0 6px;
-}
+    select, input {
+      background: #f5efff;
+      color: #21102f;
+    }
 
-input, select, button {
-  width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 16px;
-  margin-bottom: 8px;
-}
+    button {
+      background: #b98ae8;
+      color: #21102f;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-input, select {
-  background: #241333;
-  color: white;
-  border: 1px solid var(--border);
-}
+    button:hover {
+      background: #d0adf5;
+    }
 
-select option {
-  background: #241333;
-  color: white;
-}
+    .frage {
+      margin: 30px 0 15px;
+      font-size: 28px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
 
-button {
-  background: var(--accent);
-  color: #241333;
-  border: none;
-  font-weight: bold;
-  cursor: pointer;
-}
+    #meldung {
+      min-height: 28px;
+      margin-top: 18px;
+      font-weight: bold;
+    }
 
-button:disabled {
-  opacity: .4;
-}
+    #loesung {
+      margin-top: 10px;
+      color: #d8b8ff;
+      font-size: 18px;
+    }
 
-.settings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-td, th {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-th { color: var(--muted); }
-
-.quiz {
-  text-align: center;
-  padding: 15px 0;
-}
-
-#question {
-  font-size: 40px;
-  font-weight: bold;
-  margin: 25px 0;
-  overflow-wrap: anywhere;
-}
-
-#feedback {
-  min-height: 30px;
-  margin-top: 12px;
-  font-weight: bold;
-}
-
-.good { color: #8df0b5; }
-.bad { color: #ff9ca9; }
-
-.actions {
-  display: flex;
-  gap: 10px;
-}
-
-.actions button {
-  flex: 1;
-}
-
-.secondary {
-  background: #513068;
-  color: white;
-}
-
-.hint {
-  color: var(--muted);
-}
-
-@media(max-width: 600px) {
-  .settings { grid-template-columns: 1fr; }
-  .actions { flex-direction: column; }
-}
-</style>
+    .klein {
+      color: #d5c4e5;
+      font-size: 14px;
+    }
+  </style>
 </head>
 
 <body>
-<main>
-
-<header>
-<h1>Wortschatz-Trainer</h1>
-<p>Deutsch ↔ Russisch</p>
-</header>
-
-<section class="card">
-<h2>Einstellungen</h2>
-
-<div class="settings">
-<div>
-<label>Wortliste auswählen</label>
-<select id="listSelect"></select>
-</div>
-
-<div>
-<label>Abfragerichtung</label>
-<select id="direction">
-<option value="de-ru">Deutsch → Russisch</option>
-<option value="ru-de">Russisch → Deutsch</option>
-<option value="both">Beide Richtungen</option>
-</select>
-</div>
-</div>
-</section>
-
-<section class="card">
-<h2>Wörter dieser Liste</h2>
-<div id="wordList"></div>
-</section>
-
-<section class="card">
-<h2>Vokabeln abfragen</h2>
-
-<div class="quiz">
-<p id="directionLabel">Klicke auf Nächste Frage.</p>
-
-<div id="question">Bereit?</div>
-
-<form id="answerForm">
-<input id="answer"
-placeholder="Übersetzung eingeben..."
-autocomplete="off"
-disabled>
-
-<button id="checkButton" disabled>
-Prüfen
-</button>
-</form>
-
-<div id="feedback"></div>
-
-<div class="actions">
-<button class="secondary"
-id="showAnswer"
-disabled>
-Lösung anzeigen
-</button>
-
-<button id="nextQuestion">
-Nächste Frage
-</button>
-</div>
-
-<p class="hint" id="progress"></p>
-</div>
-</section>
-
-</main>
-
-<script>
-
-/*
-================================
-HIER DEINE WORTLISTEN EINTRAGEN
-================================
-
-Der Name vor dem Doppelpunkt
-ist automatisch der Listenname.
-
-Neue Wörter einfach ergänzen.
-*/
-
-const WORTLISTEN = {
-
-  "Section 1, Unit 1": [
-    { de: "Hallo", ru: "Привет" },
-    { de: "Danke", ru: "Спасибо" },
-    { de: "Wasser", ru: "Вода" }
-  ],
-
-  "Section 1, Unit 2": [
-    { de: "Haus", ru: "Дом" },
-    { de: "Buch", ru: "Книга" },
-    { de: "Freund", ru: "Друг" }
-  ]
-
-  // Weitere Listen hier ergänzen:
-  /*
-  ,
-  "Tiere": [
-    { de: "Katze", ru: "кошка" },
-    { de: "Hund", ru: "собака" }
-  ]
-  */
-
-};
-
-const $ = id => document.getElementById(id);
-
-const listNames = Object.keys(WORTLISTEN);
-
-let currentQuestion = null;
-let answered = false;
-let asked = 0;
-let correct = 0;
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
-}
-
-function activeList() {
-  return WORTLISTEN[
-    listNames[Number($("listSelect").value)]
-  ];
-}
-
-function renderLists() {
-  $("listSelect").innerHTML =
-    listNames.map((name, index) =>
-      `<option value="${index}">
-      ${escapeHtml(name)} (${WORTLISTEN[name].length} Wörter)
-      </option>`
-    ).join("");
-
-  renderWords();
-  resetQuiz();
-}
-
-function renderWords() {
-  const words = activeList() || [];
-
-  $("wordList").innerHTML = words.length
-    ? `<table>
-        <thead>
-          <tr>
-            <th>Deutsch</th>
-            <th>Russisch</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${words.map(word => `
-            <tr>
-              <td>${escapeHtml(word.de)}</td>
-              <td>${escapeHtml(word.ru)}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>`
-    : "<p>Keine Wörter vorhanden.</p>";
-}
-
-function resetQuiz() {
-  currentQuestion = null;
-  answered = false;
-  asked = 0;
-  correct = 0;
-
-  $("question").textContent = "Bereit?";
-  $("directionLabel").textContent =
-    "Klicke auf Nächste Frage.";
-
-  $("feedback").textContent = "";
-  $("feedback").className = "";
-  $("progress").textContent = "";
-  $("answer").value = "";
-
-  const enabled =
-    !!(activeList() && activeList().length);
-
-  $("answer").disabled = !enabled;
-  $("checkButton").disabled = !enabled;
-  $("showAnswer").disabled = !enabled;
-  $("nextQuestion").disabled = !enabled;
-}
-
-function newQuestion() {
-  const words = activeList() || [];
-
-  if (!words.length) return;
-
-  const word =
-    words[Math.floor(Math.random() * words.length)];
-
-  let direction = $("direction").value;
-
-  if (direction === "both") {
-    direction = Math.random() < 0.5
-      ? "de-ru"
-      : "ru-de";
-  }
-
-  currentQuestion = {
-    prompt: direction === "de-ru"
-      ? word.de
-      : word.ru,
-
-    answer: direction === "de-ru"
-      ? word.ru
-      : word.de
-  };
-
-  answered = false;
-
-  $("question").textContent =
-    currentQuestion.prompt;
-
-  $("directionLabel").textContent =
-    direction === "de-ru"
-      ? "Übersetze ins Russische"
-      : "Übersetze ins Deutsche";
-
-  $("feedback").textContent = "";
-  $("feedback").className = "";
-  $("answer").value = "";
-  $("answer").focus();
-
-  $("progress").textContent =
-    `Richtig: ${correct} von ${asked}`;
-}
-
-$("listSelect").addEventListener("change", () => {
-  renderWords();
-  resetQuiz();
-});
-
-$("direction").addEventListener("change", resetQuiz);
-
-$("nextQuestion").addEventListener(
-  "click",
-  newQuestion
-);
-
-$("answerForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (!currentQuestion || answered) return;
-
-  const guess =
-    $("answer").value.trim().toLocaleLowerCase();
-
-  if (!guess) return;
-
-  asked++;
-  answered = true;
-
-  if (
-    guess ===
-    currentQuestion.answer.trim().toLocaleLowerCase()
-  ) {
-    correct++;
-
-    $("feedback").textContent = "Richtig! ✓";
-    $("feedback").className = "good";
-
-  } else {
-
-    $("feedback").textContent =
-      "Nicht ganz. Richtig ist: " +
-      currentQuestion.answer;
-
-    $("feedback").className = "bad";
-  }
-
-  $("progress").textContent =
-    `Richtig: ${correct} von ${asked}`;
-});
-
-$("showAnswer").addEventListener("click", () => {
-  if (!currentQuestion || answered) return;
-
-  $("feedback").textContent =
-    "Lösung: " + currentQuestion.answer;
-
-  answered = true;
-});
-
-renderLists();
-
-</script>
+
+  <div class="container">
+    <h1>Vokabeltrainer</h1>
+
+    <label for="listSelect">Wortliste auswählen:</label>
+    <select id="listSelect"></select>
+
+    <label for="richtung">Abfragerichtung:</label>
+    <select id="richtung">
+      <option value="de-ru">Deutsch → Russisch</option>
+      <option value="ru-de">Russisch → Deutsch</option>
+      <option value="zufall">Beide Richtungen zufällig</option>
+    </select>
+
+    <p class="klein">Übersetze das angezeigte Wort.</p>
+
+    <div class="frage" id="frage">Drücke auf „Start“</div>
+
+    <input
+      type="text"
+      id="antwort"
+      placeholder="Deine Übersetzung..."
+      autocomplete="off"
+    >
+
+    <button onclick="pruefen()">Antwort prüfen</button>
+    <button onclick="loesungZeigen()">Lösung anzeigen</button>
+    <button onclick="neueFrage()">Nächste Frage</button>
+
+    <div id="meldung"></div>
+    <div id="loesung"></div>
+  </div>
+
+  <script>
+    // Hier kannst du deine Vokabeln ergänzen.
+    // Der Name der Wortliste ist jeweils der Schlüssel.
+
+    const WORTLISTEN = {
+      "Grundwortschatz": [
+        { de: "Hallo", ru: "Привет" },
+        { de: "Danke", ru: "Спасибо" },
+        { de: "Wasser", ru: "Вода" }
+      ],
+
+      "Alltag": [
+        { de: "Haus", ru: "Дом" },
+        { de: "Buch", ru: "Книга" },
+        { de: "Freund", ru: "Друг" }
+      ]
+
+      // Weitere Wortlisten kannst du hier ergänzen:
+      // ,
+      // "Tiere": [
+      //   { de: "Katze", ru: "Кошка" },
+      //   { de: "Hund", ru: "Собака" }
+      // ]
+    };
+
+    let aktuelleVokabel = null;
+    let aktuelleRichtung = "de-ru";
+
+    const listSelect = document.getElementById("listSelect");
+    const richtungSelect = document.getElementById("richtung");
+    const frageElement = document.getElementById("frage");
+    const antwortElement = document.getElementById("antwort");
+    const meldungElement = document.getElementById("meldung");
+    const loesungElement = document.getElementById("loesung");
+
+    // Wortlisten automatisch in die Auswahl übernehmen
+    Object.keys(WORTLISTEN).forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      listSelect.appendChild(option);
+    });
+
+    function neueFrage() {
+      const listenName = listSelect.value;
+      const vokabeln = WORTLISTEN[listenName];
+
+      if (!vokabeln || vokabeln.length === 0) {
+        frageElement.textContent = "Diese Wortliste ist leer.";
+        return;
+      }
+
+      aktuelleVokabel =
+        vokabeln[Math.floor(Math.random() * vokabeln.length)];
+
+      aktuelleRichtung = richtungSelect.value;
+
+      if (aktuelleRichtung === "zufall") {
+        aktuelleRichtung = Math.random() < 0.5 ? "de-ru" : "ru-de";
+      }
+
+      if (aktuelleRichtung === "de-ru") {
+        frageElement.textContent = aktuelleVokabel.de;
+      } else {
+        frageElement.textContent = aktuelleVokabel.ru;
+      }
+
+      antwortElement.value = "";
+      meldungElement.textContent = "";
+      loesungElement.textContent = "";
+
+      antwortElement.focus();
+    }
+
+    function pruefen() {
+      if (!aktuelleVokabel) {
+        meldungElement.textContent = "Starte zuerst eine Frage.";
+        return;
+      }
+
+      const antwort = antwortElement.value.trim().toLowerCase();
+
+      const richtig =
+        aktuelleRichtung === "de-ru"
+          ? aktuelleVokabel.ru.toLowerCase()
+          : aktuelleVokabel.de.toLowerCase();
+
+      if (antwort === richtig) {
+        meldungElement.textContent = "Richtig!";
+        meldungElement.style.color = "#8ff0a4";
+      } else {
+        meldungElement.textContent = "Leider falsch. Versuche es noch einmal!";
+        meldungElement.style.color = "#ff9999";
+      }
+    }
+
+    function loesungZeigen() {
+      if (!aktuelleVokabel) {
+        meldungElement.textContent = "Starte zuerst eine Frage.";
+        return;
+      }
+
+      const loesung =
+        aktuelleRichtung === "de-ru"
+          ? aktuelleVokabel.ru
+          : aktuelleVokabel.de;
+
+      loesungElement.textContent = "Lösung: " + loesung;
+    }
+
+    listSelect.addEventListener("change", neueFrage);
+    richtungSelect.addEventListener("change", neueFrage);
+
+    antwortElement.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        pruefen();
+      }
+    });
+
+    // Erste Frage automatisch starten
+    neueFrage();
+  </script>
+
 </body>
 </html>
